@@ -16,7 +16,7 @@ from typing import (
   overload,
 )
 
-from pydantic import ConfigDict, validate_call  # pyright: ignore
+from pydantic import ConfigDict, SkipValidation, validate_call
 
 
 S, P, Q, R = TypeVar('S'), ParamSpec('P'), ParamSpec('Q'), TypeVar('R')
@@ -44,7 +44,7 @@ class expost(Generic[P, R]):
 
 
 @dataclass
-class expost_func(expost):
+class expost_func(expost[P, R]):
 
   func: Callable[P, R]
 
@@ -58,7 +58,11 @@ class expost_func(expost):
   def __call__(self: Self, *args: P.args, **kwargs: P.kwargs) -> R: ...
 
   @_validate_int
-  def __call__(self: Any, *args: P.args, **kwargs: P.kwargs) -> R:
+  def __call__(
+    self,
+    *args: SkipValidation[P.args],
+    **kwargs: SkipValidation[P.kwargs]
+  ) -> R:
     try:
       return self.__cached(*args, **kwargs)
     except AttributeError:
