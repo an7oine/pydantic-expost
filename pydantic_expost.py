@@ -70,12 +70,9 @@ class expost_func(expost[P, R]):
       return cached(*args, **kwargs)
     # def __call__ -> R
 
-  @_validate_int
-  def __annotate__(self, *args, **kwargs) -> dict[str, Any]:
-    return self.func.__annotate__(*args, **kwargs)
-
   @overload
-  def __set_name__(self: Self, cls: type[S], name: str) -> None: ...
+  def __set_name__(self: Self, cls: type[S], name: str) -> None:
+    ...  # pragma: no cover
 
   @_validate_int
   def __set_name__(self: Any, cls: type[S], name: str) -> None:
@@ -116,16 +113,13 @@ class expost_desc(Generic[S, P, R]):
     functools.update_wrapper(self, self.meth)
     self.__annotations__ = None
 
-  @_validate_int
-  def __annotate__(self, *args, **kwargs) -> dict[str, Any]:
-    return self.meth.__annotate__(*args, **kwargs)
-
   @overload
   def __get__(
     self: Self,
     instance: S,
     cls: Optional[type[S]] = None
-  ) -> Callable[P, R]: ...
+  ) -> Callable[P, R]:
+    ...  # pragma: no cover
 
   @overload
   def __get__(
