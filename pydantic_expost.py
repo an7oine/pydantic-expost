@@ -153,12 +153,29 @@ class expost_desc(Generic[S, P, R]):
 
 @validate_call(validate_return=True)
 def wraps_expost(
-  func: Callable[Q, Callable[P, R]]
-) -> Callable[Q, expost[P, R]]:
-  @functools.wraps(func)
-  def func(*args: Q.args, **kwargs: Q.kwargs) -> expost[P, R]:
-    return expost(func.__wrapped__(*args, **kwargs))
-  return func
+  _deco: Callable[Q, Callable[P, R]]
+) -> Callable[
+  Concatenate[Optional[Callable[P, R]], Q],
+  expost[P, R] | Callable[Callable[P, R], expost[P, R]]
+]:
+  @overload
+  def deco(func: Callable[P, R], /) -> expost[P, R]: ...
+
+  @overload
+  def deco(**kwargs: Q.kwargs) -> Callable[Callable[P, R], expost[P, R]]: ...
+
+  @functools.wraps(_deco)
+  def deco(
+    func: Optional[Callable[P, R]] = None,
+    /,
+    **kwargs: Q.kwargs
+  ) -> expost[P, R] | Callable[Callable[P, R], expost[P, R]]:
+    if func is None:
+      return functools.partial(deco, **kwargs)
+    return expost(
+      deco=functools.partial(deco.__wrapped__, **kwargs)
+    )(func)
+  return deco
   # def wraps_expost -> Callable[Q, expost[P, R]]
 
 
