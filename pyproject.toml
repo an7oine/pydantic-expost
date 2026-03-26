@@ -7,7 +7,10 @@ authors = [
   {name = "Antti Hautaniemi", email = "antti.hautaniemi@me.com"},
 ]
 dynamic = ["version"]
-license = "MIT"
+
+license = {text = "MIT"}  # Python 3.11
+# license = "MIT"  # Python 3.12+
+
 name = "pydantic-expost"
 readme = "README.md"
 requires-python = ">= 3.11"
